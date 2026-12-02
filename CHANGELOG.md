@@ -165,3 +165,60 @@ Three body composition scans added from Accuniq BIA machine.
 | Fat to Lose to Target | 7.2 kg | 🔴 | ↑ Increased from 4.5 kg |
 
 **Key insight Jun 2026:** 3.4 kg weight gain in 5 weeks with 2.7 kg being pure fat mass. Muscle continues growing (+0.3 kg) which is positive. Root cause likely sustained caloric surplus from frequent restaurant meals. This fat accumulation is the primary driver of high triglycerides (156), low HDL (35), and elevated uric acid (8.0) in blood reports. Fat loss of 7.2 kg target weight would likely normalise all three blood flags without medication.
+
+---
+
+## [Dashboard v1.4.0] — 2026-12-02
+
+- Added Aug 2026 panel (key values) and the 2 Dec 2026 Manipal health check (MB Pack 163).
+- New metrics: Post-meal glucose, eGFR, Absolute Eosinophil Count, MCHC, and a new **Vitals** group (BP systolic/diastolic, resting HR, treadmill METs).
+- Overview, flags, insights and the Claude snapshot now use the **latest value of each metric across all reports**. Before, they read only the newest report, so a body-composition scan hid all blood values.
+- Seeding now adds any missing seed report on login. It never overwrites a stored report.
+- History shows clinical notes per report.
+
+---
+
+### [Report] 2026-08-26 — Blood Panel (key values)
+
+| Metric | Value | Status |
+|---|---|---|
+| TSH | 6.38 µIU/mL | 🔴 High |
+| SGOT / AST | 257 U/L | 🔴 High (muscle origin — lifting before draw) |
+| SGPT / ALT | 76 U/L | 🔴 High |
+| HDL | 30 mg/dL | 🔴 Low |
+| LDL | 120 mg/dL | ⚠️ Above optimal |
+| Triglycerides | 154 mg/dL | ⚠️ Borderline |
+| Uric Acid | 6.8 mg/dL | ✅ Normal |
+| Vitamin B12 | 304 pg/mL | ✅ Normal |
+| Vitamin D | 31.5 ng/mL | ✅ Low-normal |
+| Eosinophils | 8.4 % / AEC 0.61 | ⚠️ High |
+| HbA1c / FBS | 4.9 % / 82 mg/dL | ✅ Normal |
+
+---
+
+### [Report] 2026-12-02 — Manipal Hospital, Old Airport Road (MB Pack 163)
+
+| Metric | Value | Status | vs Aug |
+|---|---|---|---|
+| TSH | 5.48 µIU/mL | 🔴 High | ⬇️ Better |
+| T3 / T4 | 1.18 / 7.42 | ✅ Normal | — |
+| HDL | 30.8 mg/dL | 🔴 Low | → Flat |
+| Triglycerides | 166 mg/dL | ⚠️ Borderline | ⬆️ Worse |
+| LDL (direct) | 115 mg/dL | ⚠️ Above optimal | ⬇️ Better |
+| Total Cholesterol | 165 mg/dL | ✅ Normal | ⬇️ Better |
+| SGOT / AST | 30 U/L | ✅ Normal | ⬇️ Resolved |
+| SGPT / ALT | 52 U/L | ⚠️ High | ⬇️ Better |
+| Uric Acid | 7.24 mg/dL | ⚠️ Borderline | ⬆️ Worse |
+| Vitamin D | 28.1 ng/mL | ⚠️ Insufficient | ⬇️ Worse |
+| Vitamin B12 | 381 pg/mL | ✅ Normal | ⬆️ Better |
+| Eosinophils | 8.2 % / AEC 0.66 | ⚠️ High | → Flat |
+| HbA1c / FBS / PPBS | 5.0 % / 97 / 78 | ✅ Normal | — |
+| Creatinine / eGFR | 0.86 / 117 | ✅ Normal | — |
+| PSA | 0.27 ng/mL | ✅ Normal | — |
+| BP | 115/84 mmHg | ⚠️ Diastolic high | — |
+| Treadmill | 10.3 METs, 87% max HR | ✅ Negative | — |
+
+**Other findings:** USG abdomen normal (no fatty liver). ECG sinus rhythm. Stool: no ova/cysts. Urine normal. Peripheral smear: mild eosinophilia.
+**Doctor impression:** Subclinical hypothyroidism, hypovitaminosis D, dyslipidemia.
+**Prescribed:** D3 60K weekly × 3 months.
+**Follow-up:** Lipid profile, FT4, TSH after 3 months.

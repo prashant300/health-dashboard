@@ -64,13 +64,43 @@ const SEED_REPORTS = [
     sgot:32, sgpt:43, sgot_sgpt_ratio:0.74, alp:76, ggt:43, vitamin_d:34.3, calcium:9.2,
     vitamin_b12:185, tsh:4.717, t3:0.86, t4:7.3, fsh:3.3, lh:4.37, prolactin:29.11,
     testosterone:321.52, cortisol:13.0, urine_sg:1.009, urine_ph:5.0, psa:0.30
+  }},
+  // Aug 2026 panel — key values only (full report not on file)
+  { id:"2026-08-26", label:"Blood Panel (Aug)", date:"2026-08-26", metrics:{
+    fasting_glucose:82, hba1c:4.9, total_cholesterol:181, triglycerides:154, hdl:30, ldl:120,
+    non_hdl:151, tc_hdl_ratio:6.0, ldl_hdl_ratio:4.01, sgot:257, sgpt:76, alp:76, ggt:31,
+    bilirubin_total:0.47, creatinine:0.84, uric_acid:6.8, chloride:110, vitamin_d:31.5,
+    calcium:9.0, vitamin_b12:304, tsh:6.38, eosinophils:8.4, abs_eosinophil:0.61,
+    mchc:35.1, pdw:18.6, esr:10
+  }},
+  { id:"2026-12-02", label:"Manipal Hospital (MB Pack 163)", date:"2026-12-02", metrics:{
+    fasting_glucose:97, pp_glucose:78, hba1c:5.0,
+    total_cholesterol:165, triglycerides:166, hdl:30.8, ldl:115, vldl:33.2, non_hdl:134.2,
+    tc_hdl_ratio:5.36, ldl_hdl_ratio:3.73,
+    sgot:30, sgpt:52, alp:67, ggt:26.6, bilirubin_total:0.48, bilirubin_direct:0.22,
+    bilirubin_indirect:0.26, total_protein:6.8, albumin:4.4, globulin:2.4, ag_ratio:1.8,
+    bun:9.08, creatinine:0.86, egfr:117.21, uric_acid:7.24,
+    vitamin_d:28.1, vitamin_b12:381, tsh:5.48, t3:1.18, t4:7.42, psa:0.27,
+    wbc:8.02, rbc:4.66, hemoglobin:13.8, hct:39.5, mcv:84.8, mch:29.6, mchc:34.9, rdw_cv:11.9,
+    platelets:245, neutrophils:51.8, lymphocytes:29.6, monocytes:10.2, eosinophils:8.2,
+    basophils:0.2, abs_neutrophil:4.15, abs_lymphocyte:2.37, abs_monocyte:0.82,
+    abs_eosinophil:0.66, abs_basophil:0.02, esr:2, urine_sg:1.005, urine_ph:5.0,
+    body_weight:76.1, bmi_scan:24.85, bp_systolic:115, bp_diastolic:84, resting_hr:68,
+    tmt_mets:10.3
   }}
 ];
+
+// Clinical notes per report (shown in History)
+const REPORT_NOTES = {
+  "2026-08-26": "AST 257 attributed to muscle (3 lifting sessions in 4 days before draw). TSH first clearly above range.",
+  "2026-12-02": "Doctor impression: subclinical hypothyroidism, hypovitaminosis D, dyslipidemia. Rx: D3 60K weekly × 3 months. Recheck lipids, FT4, TSH in 3 months. USG abdomen normal (no fatty liver). TMT negative, ECG normal. Stool: no ova/cysts. Peripheral smear: mild eosinophilia. Dental: restore 27, 46."
+};
 
 // ── REFERENCE RANGES ───────────────────────────────────────────────────
 window.RANGES = {
   fasting_glucose:    {min:70,   max:99,    unit:"mg/dL",  label:"Fasting Glucose",     group:"Metabolic"},
   hba1c:              {min:4,    max:5.6,   unit:"%",      label:"HbA1c",               group:"Metabolic"},
+  pp_glucose:         {min:70,   max:140,   unit:"mg/dL",  label:"Post-Meal Glucose",   group:"Metabolic"},
   total_cholesterol:  {min:0,    max:200,   unit:"mg/dL",  label:"Total Cholesterol",   group:"Lipids"},
   triglycerides:      {min:0,    max:150,   unit:"mg/dL",  label:"Triglycerides",       group:"Lipids"},
   hdl:                {min:40,   max:60,    unit:"mg/dL",  label:"HDL",                 group:"Lipids"},
@@ -92,7 +122,8 @@ window.RANGES = {
   ag_ratio:           {min:0.8,  max:2.1,   unit:"",       label:"A/G Ratio",           group:"Liver"},
   uric_acid:          {min:3.5,  max:7.2,   unit:"mg/dL",  label:"Uric Acid",           group:"Kidney"},
   creatinine:         {min:0.6,  max:1.2,   unit:"mg/dL",  label:"Creatinine",          group:"Kidney"},
-  bun:                {min:8.9,  max:20.6,  unit:"mg/dL",  label:"BUN",                 group:"Kidney"},
+  bun:                {min:6,    max:20.6,  unit:"mg/dL",  label:"BUN",                 group:"Kidney"},
+  egfr:               {min:90,   max:200,   unit:"mL/min", label:"eGFR",                group:"Kidney"},
   urea:               {min:19,   max:44,    unit:"mg/dL",  label:"Urea",                group:"Kidney"},
   sodium:             {min:136,  max:145,   unit:"mmol/L", label:"Sodium",              group:"Kidney"},
   potassium:          {min:3.5,  max:5.1,   unit:"mmol/L", label:"Potassium",           group:"Kidney"},
@@ -112,6 +143,8 @@ window.RANGES = {
   lymphocytes:        {min:20,   max:40,    unit:"%",      label:"Lymphocytes",         group:"CBC"},
   monocytes:          {min:2,    max:10,    unit:"%",      label:"Monocytes",           group:"CBC"},
   eosinophils:        {min:1,    max:6,     unit:"%",      label:"Eosinophils",         group:"CBC"},
+  abs_eosinophil:     {min:0.04, max:0.40,  unit:"K/µL",   label:"Abs. Eosinophil Count",group:"CBC"},
+  mchc:               {min:31.5, max:34.5,  unit:"g/dL",   label:"MCHC",                group:"CBC"},
   esr:                {min:0,    max:10,    unit:"mm/hr",  label:"ESR",                 group:"CBC"},
   pdw:                {min:9,    max:17,    unit:"fL",     label:"PDW",                 group:"CBC"},
   iron_serum:         {min:65,   max:175,   unit:"µg/dL",  label:"Serum Iron",          group:"Iron"},
@@ -133,6 +166,23 @@ window.RANGES = {
   bmr_kcal:           {min:1500, max:2000,  unit:"kcal",   label:"Basal Metabolic Rate",group:"Body Composition"},
   total_body_water:   {min:38,   max:50,    unit:"L",      label:"Total Body Water",    group:"Body Composition"},
   ecw_ratio:          {min:0.36, max:0.38,  unit:"",       label:"ECW Ratio",           group:"Body Composition"},
+  // ── VITALS & FITNESS ──────────────────────────────────────────────
+  bp_systolic:        {min:90,   max:120,   unit:"mmHg",   label:"BP Systolic",         group:"Vitals"},
+  bp_diastolic:       {min:60,   max:80,    unit:"mmHg",   label:"BP Diastolic",        group:"Vitals"},
+  resting_hr:         {min:50,   max:90,    unit:"bpm",    label:"Resting Heart Rate",  group:"Vitals"},
+  tmt_mets:           {min:10,   max:20,    unit:"METs",   label:"Treadmill Capacity",  group:"Vitals"},
+};
+
+// Latest / previous value of a metric across ALL reports (reports mix lab panels and scans)
+window.seriesOf = key => reports.map(r=>({date:r.date,label:r.label,val:r.metrics[key]})).filter(p=>p.val!=null);
+window.latestMetrics = (rs) => {
+  const out={}; (rs||reports).forEach(r=>Object.entries(r.metrics).forEach(([k,v])=>{ if(v!=null) out[k]=v; }));
+  return out;
+};
+window.prevMetrics = (rs) => {
+  const all={}; (rs||reports).forEach(r=>Object.entries(r.metrics).forEach(([k,v])=>{ if(v!=null)(all[k]=all[k]||[]).push(v); }));
+  const out={}; Object.entries(all).forEach(([k,a])=>{ if(a.length>1) out[k]=a[a.length-2]; });
+  return out;
 };
 
 window.getStatus = (key, val) => {
@@ -153,8 +203,10 @@ async function loadReports(uid)    {
 }
 async function deleteReport(uid,id){ await deleteDoc(doc(db,"users",uid,"reports",id)); }
 async function seedIfEmpty(uid)    {
+  // Add any seed report that is not yet in Firestore. Never overwrites a stored report.
   const snap = await getDocs(collection(db,"users",uid,"reports"));
-  if(snap.empty) for(const r of SEED_REPORTS) await saveReport(uid,r);
+  const have = new Set(); snap.forEach(d=>have.add(d.id));
+  for(const r of SEED_REPORTS) if(!have.has(r.id)) await saveReport(uid,r);
 }
 
 async function writeSnapshot(allReports) {
@@ -163,7 +215,7 @@ async function writeSnapshot(allReports) {
     if(!trends[k]) trends[k]=[];
     trends[k].push({date:rep.date,label:rep.label,value:v});
   }));
-  const latest = allReports.length ? allReports[allReports.length-1].metrics : {};
+  const latest = window.latestMetrics(allReports);
   const flags = Object.entries(latest)
     .map(([k,v])=>({k,v,st:window.getStatus(k,v)}))
     .filter(x=>x.st!=="normal"&&x.st!=="unknown")
@@ -173,7 +225,7 @@ async function writeSnapshot(allReports) {
       ref:RANGES[k]?`${RANGES[k].min}–${RANGES[k].max}`:""
     }));
   await setDoc(doc(db,"claude_snapshot","health_data"),{
-    patient:{name:"Prashant Yadav",age:32,sex:"Male",email:ALLOWED_EMAIL},
+    patient:{name:"Prashant Yadav",age:33,sex:"Male",email:ALLOWED_EMAIL},
     lastUpdated:new Date().toISOString(),
     reportCount:allReports.length,
     reportDates:allReports.map(r=>({date:r.date,label:r.label})),
@@ -225,10 +277,10 @@ window.__save = async rep=>{
 };
 
 // ── SIDEBAR ────────────────────────────────────────────────────────────
-const NAV_GROUPS = ["Overview","Metabolic","Lipids","Liver","Kidney","CBC","Vitamins","Thyroid","Hormones","Iron","Body Composition","History"];
+const NAV_GROUPS = ["Overview","Metabolic","Lipids","Liver","Kidney","CBC","Vitamins","Thyroid","Hormones","Iron","Body Composition","Vitals","History"];
 const GROUP_ICONS = {
   Overview:"◈", Metabolic:"⬡", Lipids:"◎", Liver:"⬟", Kidney:"◇",
-  CBC:"⬢", Vitamins:"◉", Thyroid:"◈", Hormones:"◎", Iron:"⬡", "Body Composition":"◑", History:"≡"
+  CBC:"⬢", Vitamins:"◉", Thyroid:"◈", Hormones:"◎", Iron:"⬡", "Body Composition":"◑", Vitals:"♡", History:"≡"
 };
 
 function renderSidebar(){
@@ -238,7 +290,7 @@ function renderSidebar(){
       <div class="sb-avatar">PY</div>
       <div>
         <div class="sb-name">Prashant Yadav</div>
-        <div class="sb-meta">${reports.length} report${reports.length!==1?"s":""} · Age 32</div>
+        <div class="sb-meta">${reports.length} report${reports.length!==1?"s":""} · Age 33</div>
       </div>
     </div>
     <div class="sb-flags-mini">
@@ -277,8 +329,8 @@ function renderMain(){
 // ── OVERVIEW ───────────────────────────────────────────────────────────
 function renderOverview(){
   const flags = computeFlags();
-  const latest = reports[reports.length-1]?.metrics||{};
-  const prev   = reports[reports.length-2]?.metrics||{};
+  const latest = latestMetrics();
+  const prev   = prevMetrics();
 
   const hero = [
     {key:"fasting_glucose", icon:"◈"},
@@ -288,6 +340,9 @@ function renderOverview(){
     {key:"sgot",            icon:"⬟"},
     {key:"vitamin_d",       icon:"⬡"},
     {key:"vitamin_b12",     icon:"⬢"},
+    {key:"tsh",             icon:"◈"},
+    {key:"triglycerides",   icon:"◎"},
+    {key:"sgpt",            icon:"⬟"},
     {key:"prolactin",       icon:"◈"},
     {key:"body_fat_pct",    icon:"◑"},
     {key:"smm",             icon:"◉"},
@@ -355,7 +410,7 @@ function renderOverview(){
     <!-- MINI TREND ROW for key metrics -->
     <div class="section-head"><span>Key Trends</span></div>
     <div class="mini-chart-grid">
-      ${["ldl","hdl","triglycerides","uric_acid","sgot","sgpt","vitamin_d","vitamin_b12","tsh","prolactin","fasting_glucose","eosinophils","body_fat_pct","smm","body_weight"].map(key=>{
+      ${["ldl","hdl","triglycerides","uric_acid","sgot","sgpt","vitamin_d","vitamin_b12","tsh","prolactin","fasting_glucose","eosinophils","abs_eosinophil","body_fat_pct","smm","body_weight","bp_diastolic"].map(key=>{
         const pts=reports.map(r=>({date:r.date,val:r.metrics[key]})).filter(p=>p.val!=null);
         if(!pts.length) return "";
         const r=RANGES[key], st=getStatus(key,pts[pts.length-1].val);
@@ -446,6 +501,7 @@ function renderHistory(){
               <button class="btn-del-hist" onclick="window.__del('${rep.id}')">✕</button>
             </div>
           </div>
+          ${REPORT_NOTES[rep.id]?`<div class="hist-note">${REPORT_NOTES[rep.id]}</div>`:""}
           <div class="hist-metrics">
             ${Object.entries(rep.metrics).slice(0,20).map(([k,v])=>{
               const st=getStatus(k,v);
@@ -462,7 +518,7 @@ function renderHistory(){
 // ── CHART DRAWING ──────────────────────────────────────────────────────
 function drawAllCharts(){
   // Mini overview charts
-  ["ldl","hdl","triglycerides","uric_acid","sgot","sgpt","vitamin_d","vitamin_b12","tsh","prolactin","fasting_glucose","eosinophils","body_fat_pct","smm","body_weight"].forEach(k=>{
+  ["ldl","hdl","triglycerides","uric_acid","sgot","sgpt","vitamin_d","vitamin_b12","tsh","prolactin","fasting_glucose","eosinophils","abs_eosinophil","body_fat_pct","smm","body_weight","bp_diastolic"].forEach(k=>{
     const c=document.getElementById(`mc-${k}`);
     if(c) drawChart(c, k, 280, 72, true);
   });
@@ -547,7 +603,7 @@ function drawChart(canvas, key, W, H, mini){
 
 // ── INSIGHTS & FLAGS ───────────────────────────────────────────────────
 function computeFlags(){
-  const latest=reports[reports.length-1]?.metrics||{};
+  const latest=latestMetrics();
   const danger=[], warn=[];
   Object.entries(latest).forEach(([k,v])=>{
     const st=getStatus(k,v); if(!RANGES[k]) return;
@@ -560,7 +616,7 @@ function computeFlags(){
 
 function computeInsights(){
   if(reports.length<2) return [{type:"info",icon:"·",text:"Add more reports to see trend insights."}];
-  const cur=reports[reports.length-1].metrics, prv=reports[reports.length-2].metrics;
+  const cur=latestMetrics(), prv=prevMetrics();
   const ins=[];
   const chk=(k,good,bad)=>{
     const c=cur[k],p=prv[k]; if(c==null) return;
@@ -584,6 +640,9 @@ function computeInsights(){
   chk("prolactin","Prolactin normalised","Prolactin elevated — repeat fasting test");
   chk("eosinophils","Eosinophils normalised","Eosinophils elevated — check allergy/parasite");
   chk("non_hdl","Non-HDL improved","Non-HDL rising — cardiovascular risk");
+  chk("tsh","TSH back in range","TSH above range — subclinical hypothyroidism");
+  chk("abs_eosinophil","Eosinophil count normalised","Absolute eosinophil count high — parasite/allergy workup");
+  chk("bp_diastolic","Diastolic BP normal","Diastolic BP above 80 — monitor at home");
   if(!ins.length) ins.push({type:"good",icon:"✓",text:"All tracked metrics are within normal range."});
   return ins;
 }
@@ -867,6 +926,7 @@ input  { font-family: var(--font); }
 .hc-ok    { font-size: 0.68rem; background: rgba(134,239,172,0.1); color: var(--green); padding: 2px 8px; border-radius: 20px; }
 .btn-del-hist { background: transparent; border: 1px solid rgba(252,165,165,0.2); color: var(--red); padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; }
 .hist-metrics { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist-note { font-size: 0.75rem; line-height: 1.5; color: var(--text2); margin: 0 0 10px; padding: 8px 10px; border-left: 2px solid var(--yellow); background: var(--surface2); border-radius: 4px; }
 .hm-chip  { font-size: 0.65rem; padding: 3px 8px; border-radius: 5px; }
 .hm-normal{ background: rgba(134,239,172,0.07); color: var(--text2); }
 .hm-warn  { background: rgba(252,211,77,0.1); color: var(--yellow); }
